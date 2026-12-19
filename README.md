@@ -103,7 +103,7 @@ Kessler/
 │   └── Screenshot%202026-12-19%20193803.jpg
 │   └── Screenshot%202026-12-19%20193840.jpg
 │
-├── compute.py
+├── main.py
 ├──data_aquisition.py
 ├── requirements.txt
 └── README.md
