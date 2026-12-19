@@ -100,6 +100,8 @@ Kessler/
 │
 ├── Images/
 │   └── bluemarble-2048.png
+│   └── Screenshot%202026-12-19%20193803.jpg
+│   └── Screenshot%202026-12-19%20193840.jpg
 │
 ├── compute.py
 ├──data_aquisition.py
