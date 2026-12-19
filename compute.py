@@ -3,7 +3,6 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-
 import numpy as np
 import pyvista as pv
 import requests
@@ -11,11 +10,17 @@ from PyQt5 import QtCore, QtWidgets
 from pyvistaqt import QtInteractor
 from sgp4 import omm
 from sgp4.api import Satrec, jday
+import os
 
 RADIUS = 6371
 TEXTURE_PATH = "Images/bluemarble-2048.png"
 URL = "https://celestrak.org/NORAD/elements/gp.php"
-CACHE_DIR = Path("cache")
+def app_data_dir():
+    base = os.environ.get("LOCALAPPDATA") or str(Path.home())
+    d = Path(base) / "KesslerTracker" / "cache"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+CACHE_DIR = app_data_dir()
 CACHE_MAX_AGE = 2 * 3600              
 ORBIT_POINTS = 300
 ORBIT_REFRESH_S = 600
