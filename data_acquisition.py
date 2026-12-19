@@ -9,7 +9,7 @@ import json
 import time
 
 Base_url="https://celestrak.org/NORAD/elements/gp.php"
-Norad_id= 25544
+Norad_id= 20580
 CACHE_FILE = Path(f"omm_{Norad_id}.json")
 CACHE_MAX_AGE = 2 * 3600
 
