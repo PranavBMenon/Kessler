@@ -1,8 +1,10 @@
 import json
+import os
 import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
 import numpy as np
 import pyvista as pv
 import requests
@@ -10,37 +12,64 @@ from PyQt5 import QtCore, QtWidgets
 from pyvistaqt import QtInteractor
 from sgp4 import omm
 from sgp4.api import Satrec, jday
-import os
 
-RADIUS = 6371
-TEXTURE_PATH = "Images/bluemarble-2048.png"
-URL = "https://celestrak.org/NORAD/elements/gp.php"
+def resource_path(rel):
+    base = getattr(sys, "_MEIPASS", Path(__file__).parent)
+    return str(Path(base) / rel)
+
+
 def app_data_dir():
     base = os.environ.get("LOCALAPPDATA") or str(Path.home())
     d = Path(base) / "KesslerTracker" / "cache"
-    d.mkdir(parents=True, exist_ok=True)
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return None
     return d
+
+
+TEXTURE_PATH = resource_path("Images/bluemarble-2048.png")
 CACHE_DIR = app_data_dir()
-CACHE_MAX_AGE = 2 * 3600              
+
+RADIUS = 6371
+URL = "https://celestrak.org/NORAD/elements/gp.php"
+CACHE_MAX_AGE = 2 * 3600
 ORBIT_POINTS = 300
 ORBIT_REFRESH_S = 600
 FRAME_MS = 33
 SPEEDS = [("1x (real time)", 1), ("10x", 10), ("60x", 60), ("300x", 300), ("1000x", 1000)]
 
+_mem_cache = {}
+
 
 def get_record(norad_id):
-    CACHE_DIR.mkdir(exist_ok=True)
-    cache = CACHE_DIR / f"omm_{norad_id}.json"
-    if cache.exists() and time.time() - cache.stat().st_mtime < CACHE_MAX_AGE:
-        return json.loads(cache.read_text())[0]
+    hit = _mem_cache.get(norad_id)
+    if hit and time.time() - hit[0] < CACHE_MAX_AGE:
+        return hit[1]
+
+    cache = CACHE_DIR / f"omm_{norad_id}.json" if CACHE_DIR else None
+
+    def read_disk():
+        try:
+            return json.loads(cache.read_text())[0]
+        except (OSError, ValueError, IndexError):
+            return None
+
+    if cache and cache.exists() and time.time() - cache.stat().st_mtime < CACHE_MAX_AGE:
+        rec = read_disk()
+        if rec:
+            _mem_cache[norad_id] = (time.time(), rec)
+            return rec
 
     def stale_or(msg):
-        if cache.exists():
-            return json.loads(cache.read_text())[0]
+        rec = read_disk() if cache and cache.exists() else (hit[1] if hit else None)
+        if rec:
+            return rec
         raise RuntimeError(msg)
 
     try:
-        r = requests.get(URL, params={"CATNR": norad_id, "FORMAT": "JSON"},headers={"User-Agent": "kessler-project/0.1"}, timeout=30)
+        r = requests.get(URL, params={"CATNR": norad_id, "FORMAT": "JSON"},
+                         headers={"User-Agent": "kessler-project/0.1"}, timeout=30)
     except requests.RequestException as e:
         return stale_or(f"Network error: {e}")
     if r.status_code != 200:
@@ -51,7 +80,13 @@ def get_record(norad_id):
         data = None
     if not data:
         raise RuntimeError(f"No data found for NORAD ID {norad_id}")
-    cache.write_text(json.dumps(data))
+
+    if cache:
+        try:
+            cache.write_text(json.dumps(data))
+        except OSError:
+            pass
+    _mem_cache[norad_id] = (time.time(), data[0])
     return data[0]
 
 
@@ -61,7 +96,8 @@ def gmst_degrees(t):
 
 
 def sat_position(satellite, t):
-    jd, fr = jday(t.year, t.month, t.day, t.hour, t.minute,t.second + t.microsecond / 1_000_000)
+    jd, fr = jday(t.year, t.month, t.day, t.hour, t.minute,
+                  t.second + t.microsecond / 1_000_000)
     error, pos, _vel = satellite.sgp4(jd, fr)
     return np.array(pos) if error == 0 else None
 
@@ -92,13 +128,11 @@ def build_earth(n_lat=181, n_lon=361):
         grid.t_coords = uv
     return grid
 
-
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Kessler - Satellite Tracker")
         self.resize(1200, 800)
-
 
         self.id_input = QtWidgets.QLineEdit("25544")
         self.id_input.setPlaceholderText("NORAD ID, e.g. 25544")
@@ -137,6 +171,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.orbit_actor.SetVisibility(False)
         self.marker_actor.SetVisibility(False)
         self.plotter.add_axes()
+
 
         self.sat = None
         self.period_s = 0.0
