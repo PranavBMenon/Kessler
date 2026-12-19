@@ -104,7 +104,7 @@ Kessler/
 │   └── Screenshot%202026-12-19%20193840.jpg
 │
 ├── main.py
-├──data_aquisition.py
+├── data_aquisition.py
 ├── requirements.txt
 └── README.md
 ```
@@ -133,7 +133,7 @@ The application also creates a local cache directory under:
 
 ## Disclaimer
 
-Kessler is an experimental educational and research project. Its current orbital visualisation is intended for exploration and demonstration.
+Kessler is an experimental educational and research project. Its current orbital visualisation is intended for exploration and demonstration.I have also added the data_aquisition script which was the old script i used to get data for testing
 
 ## Acknowledgements
 
