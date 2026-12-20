@@ -40,14 +40,20 @@ def get_data():
         data.to_sql("satellites",con=conn,if_exists="append",index=False,chunksize=1000)
         time_stamp=datetime.now(timezone.utc).isoformat()
         cursor.execute("INSERT INTO database_metadata (sync_timestamp) VALUES (?)",(time_stamp,))
+        conn.commit()
         print(data)
 
 cursor.execute("SELECT MAX(sync_timestamp) FROM database_metadata")
-last_sync=cursor.fetchall()
-last_sync=last_sync[0][0]
-current_stamp=datetime.now(timezone.utc).isoformat()
-time_diff=current_stamp-last_sync
-time_diff=time_diff.total_seconds()
+last_sync=cursor.fetchall()[0]
+
+if last_sync is None:
+    print("No previous Data found")
+    get_data()
+else:
+    current_stamp=datetime.now(timezone.utc).isoformat()
+    last_sync=datetime.fromisoformat(last_sync)
+    time_diff=current_stamp-last_sync
+    time_diff=time_diff.total_seconds()
 
 
 
