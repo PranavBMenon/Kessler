@@ -34,7 +34,8 @@ conn.commit()
 def get_data():
     response = requests.get(Base_url,timeout=60)
     if response.status_code != 200:
-        print("mone sanam vaniila",response.status_code)
+        print("mone sanam vaniila",response.status_code) 
+        #"mone sanam vanilla" means "it has not come" in malayalam"
     else:
         data = pd.read_csv(StringIO(response.text))
         data.to_sql("satellites",con=conn,if_exists="append",index=False,chunksize=1000)
