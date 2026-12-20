@@ -1,55 +1,57 @@
 import requests
-import pandas as pd
-from pathlib import Path
-from datetime import datetime,timezone
-from sgp4.api import Satrec,jday
-from sgp4 import omm
-import numpy as np
 import json
 import time
+import sqlite3 as sql
+import pandas as pd
+from io import StringIO
+from datetime import datetime,timezone
 
-Base_url="https://celestrak.org/NORAD/elements/gp.php"
-Norad_id= 20580
-CACHE_FILE = Path(f"omm_{Norad_id}.json")
-CACHE_MAX_AGE = 2 * 3600
+Base_url="https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=CSV"
+conn=sql.connect("Kessler.db")
+cursor=conn.cursor()
+cursor.execute("""CREATE TABLE IF NOT EXISTS satellites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    OBJECT_NAME TEXT,
+    OBJECT_ID TEXT,
+    EPOCH TEXT,
+    MEAN_MOTION REAL,
+    ECCENTRICITY REAL,
+    INCLINATION REAL,
+    RA_OF_ASC_NODE REAL,
+    ARG_OF_PERICENTER REAL,
+    MEAN_ANOMALY REAL,
+    EPHEMERIS_TYPE INTEGER,
+    CLASSIFICATION_TYPE TEXT,
+    NORAD_CAT_ID INTEGER,
+    ELEMENT_SET_NO INTEGER,
+    REV_AT_EPOCH INTEGER,
+    BSTAR REAL,
+    MEAN_MOTION_DOT REAL,
+    MEAN_MOTION_DDOT REAL);""")
+cursor.execute("CREATE TABLE IF NOT EXISTS database_metadata (id INTEGER PRIMARY KEY AUTOINCREMENT,sync_timestamp TEXT NOT NULL)")
+conn.commit()
 
-
-def get_record():
-    if CACHE_FILE.exists() and time.time() - CACHE_FILE.stat().st_mtime < CACHE_MAX_AGE:
-        return json.loads(CACHE_FILE.read_text())[0]
-    params={"CATNR":Norad_id,"FORMAT":"JSON"}
-    response=requests.get(Base_url,params=params,timeout=30)
-
+def get_data():
+    response = requests.get(Base_url,timeout=60)
     if response.status_code != 200:
-        if CACHE_FILE.exists():
-            print(f"Request failed ({response.status_code}); using stale cache.")
-            return json.loads(CACHE_FILE.read_text())[0]
-        raise RuntimeError(
-            f"CelesTrak returned {response.status_code}: {response.text[:200]}"
-        )
-    data = response.json()
-    CACHE_FILE.write_text(json.dumps(data))
-    return data[0]
+        print("mone sanam vaniila")
+    else:
+        data = pd.read_csv(StringIO(response.text))
+        data.to_sql("satellites",con=conn,if_exists="append",index=False,chunksize=1000)
+        time_stamp=datetime.now(timezone.utc).isoformat()
+        cursor.execute("INSERT INTO database_metadata (sync_timestamp) VALUES (?)",(time_stamp,))
+        print(data)
 
-def pos_timestamp():
-    record = get_record()
-    period = 1440 / float(record["MEAN_MOTION"])
-    offsets = np.linspace(0, period, 200)
-    now = datetime.now(timezone.utc)
-    jd, fr = jday(now.year, now.month, now.day,now.hour, now.minute, now.second + now.microsecond / 1_000_000)
-    satellite = Satrec()
-    omm.initialize(satellite, record)
-    x, y, z = [], [], []
-    for minutes in offsets:
-        error, position, _velocity = satellite.sgp4(jd, fr + minutes / 1440)
-        if error == 0:
-            x.append(position[0])
-            y.append(position[1])
-            z.append(position[2])
-    return x, y, z
+cursor.execute("SELECT MAX(sync_timestamp) FROM database_metadata")
+last_sync=cursor.fetchall()
+last_sync=last_sync[0][0]
+current_stamp=datetime.now(timezone.utc).isoformat()
+time_diff=current_stamp-last_sync
+time_diff=time_diff.total_seconds()
 
-if __name__ == "__main__":
-    x, y, z = pos_timestamp()
-    print(f"Computed {len(x)} points")
+
+
+if time_diff > 7200:
+    get_data()
 
 
