@@ -34,7 +34,7 @@ conn.commit()
 def get_data():
     response = requests.get(Base_url,timeout=60)
     if response.status_code != 200:
-        print("mone sanam vaniila")
+        print("mone sanam vaniila",response.status_code)
     else:
         data = pd.read_csv(StringIO(response.text))
         data.to_sql("satellites",con=conn,if_exists="append",index=False,chunksize=1000)
@@ -44,7 +44,7 @@ def get_data():
         print(data)
 
 cursor.execute("SELECT MAX(sync_timestamp) FROM database_metadata")
-last_sync=cursor.fetchall()[0]
+last_sync=cursor.fetchone()[0]
 
 if last_sync is None:
     print("No previous Data found")
@@ -54,10 +54,10 @@ else:
     last_sync=datetime.fromisoformat(last_sync)
     time_diff=current_stamp-last_sync
     time_diff=time_diff.total_seconds()
+    if time_diff > 7200:
+        get_data()
 
 
 
-if time_diff > 7200:
-    get_data()
 
 
