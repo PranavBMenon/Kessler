@@ -32,7 +32,7 @@ cursor.execute("CREATE TABLE IF NOT EXISTS database_metadata (id INTEGER PRIMARY
 conn.commit()
 
 def get_data():
-    response = requests.get(Base_url,timeout=60)
+    response = requests.get(Base_url)
     if response.status_code != 200:
         print("mone sanam vaniila",response.status_code) 
         #"mone sanam vanilla" means "it has not come" in malayalam"
@@ -51,7 +51,7 @@ if last_sync is None:
     print("No previous Data found")
     get_data()
 else:
-    current_stamp=datetime.now(timezone.utc).isoformat()
+    current_stamp=datetime.now(timezone.utc)
     last_sync=datetime.fromisoformat(last_sync)
     time_diff=current_stamp-last_sync
     time_diff=time_diff.total_seconds()
