@@ -1,4 +1,4 @@
-from sgp4.api import Satrec,jday
+from sgp4.api import Satrec,SatrecArray,jday
 from sgp4 import omm
 import sqlite3 as sql
 from datetime import datetime,timezone,timedelta
@@ -37,5 +37,34 @@ def closest_approach(position_A,position_B):
     minimum_distance = distances[closest_idex]
     return minimum_distance
 
-def closest_approach_bulk():
-    pass
+def closest_approach_bulk(time_period,time_period_format,start):
+    satellites=[]
+    cursor.execute("SELECT * FROM latest_data")
+    data=cursor.fetchall()
+    omm_identifiers=("id","OBJECT_NAME","OBJECT_ID","EPOCH","MEAN_MOTION","ECCENTRICITY","INCLINATION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY","EPHEMERIS_TYPE","CLASSIFICATION_TYPE","NORAD_CAT_ID","ELEMENT_SET_NO","REV_AT_EPOCH","BSTAR","MEAN_MOTION_DOT","MEAN_MOTION_DDOT")
+    for i in data:
+        i=list(i)
+        omm_data=dict(zip(omm_identifiers,i))
+        omm_data.pop("id")
+        sat=Satrec()
+        omm.initialize(sat,omm_data)
+        satellites.append(sat)
+    sat_array=SatrecArray(satellites)
+    jd=[]
+    fr=[]
+    for i in range(time_period):
+            if time_period_format == "minutes":
+                target=start+timedelta(minutes=i)
+            if time_period_format == "seconds":
+                target=start+timedelta(seconds=i)
+            jd1,fr1=jday_datetime(target)
+            jd.append(jd1)
+            fr.append(fr1)
+    jd=np.array(jd)
+    fr=np.array(fr)
+    error,position,velocity=sat_array.sgp4(jd,fr)
+    return velocity,position
+
+    
+
+
