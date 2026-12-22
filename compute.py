@@ -39,8 +39,10 @@ def closest_approach(position_A,position_B):
 
 def closest_approach_bulk(time_period,time_period_format,start):
     satellites=[]
-    cursor.execute("SELECT * FROM latest_data")
+    cursor.execute("SELECT * FROM latest_data ORDER BY id")
     data=cursor.fetchall()
+    cursor.execute("SELECT NORAD_CAT_ID FROM latest_data ORDER BY id")
+    norad_ids=cursor.fetchall()
     omm_identifiers=("id","OBJECT_NAME","OBJECT_ID","EPOCH","MEAN_MOTION","ECCENTRICITY","INCLINATION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY","EPHEMERIS_TYPE","CLASSIFICATION_TYPE","NORAD_CAT_ID","ELEMENT_SET_NO","REV_AT_EPOCH","BSTAR","MEAN_MOTION_DOT","MEAN_MOTION_DDOT")
     for i in data:
         i=list(i)
@@ -63,7 +65,9 @@ def closest_approach_bulk(time_period,time_period_format,start):
     jd=np.array(jd)
     fr=np.array(fr)
     error,position,velocity=sat_array.sgp4(jd,fr)
-    return velocity,position
+    position_dict=dict(zip(norad_ids,position))
+    velocity_dict=dict(zip(norad_ids,velocity))
+    return velocity_dict,position_dict
 
     
 
