@@ -3,9 +3,11 @@ from sgp4 import omm
 import sqlite3 as sql
 from datetime import datetime,timezone,timedelta
 from sgp4.conveniences import jday_datetime
+import numpy as np
+
 conn=sql.connect("Kessler.db")
 cursor=conn.cursor()
-def get_trajectory(Norad_id,time_period,time_period_format):
+def get_trajectory(Norad_id,time_period,time_period_format,start):
     cursor.execute("SELECT * FROM satellites WHERE NORAD_CAT_ID = ?",(Norad_id,))
     dat_tup=cursor.fetchone()
     omm_identifiers=("id","OBJECT_NAME","OBJECT_ID","EPOCH","MEAN_MOTION","ECCENTRICITY","INCLINATION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY","EPHEMERIS_TYPE","CLASSIFICATION_TYPE","NORAD_CAT_ID","ELEMENT_SET_NO","REV_AT_EPOCH","BSTAR","MEAN_MOTION_DOT","MEAN_MOTION_DDOT")
@@ -14,7 +16,6 @@ def get_trajectory(Norad_id,time_period,time_period_format):
     print(omm_data)
     satellite=Satrec()
     omm.initialize(satellite,omm_data)
-    start=datetime.now(timezone.utc)
     total_position=[]
     total_velocity=[]
     for i in range(time_period):
@@ -28,3 +29,10 @@ def get_trajectory(Norad_id,time_period,time_period_format):
             total_position.append(position)
             total_velocity.append(velocity)
     return total_velocity,total_position
+
+def closest_approach(position_A,position_B):
+    relative_position = position_A - position_B
+    distances = np.linalg.norm(relative_position,axis=1)
+    closest_idex=np.argmin(distances)
+    minimum_distance = distances[closest_idex]
+    return minimum_distance
