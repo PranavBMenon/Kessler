@@ -8,7 +8,7 @@ import numpy as np
 conn=sql.connect("Kessler.db")
 cursor=conn.cursor()
 def get_trajectory(Norad_id,time_period,time_period_format,start):
-    cursor.execute("SELECT * FROM satellites WHERE NORAD_CAT_ID = ?",(Norad_id,))
+    cursor.execute("SELECT * FROM satellites WHERE NORAD_CAT_ID = ? ORDER BY EPOCH DESC",(Norad_id,))
     dat_tup=cursor.fetchone()
     omm_identifiers=("id","OBJECT_NAME","OBJECT_ID","EPOCH","MEAN_MOTION","ECCENTRICITY","INCLINATION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY","EPHEMERIS_TYPE","CLASSIFICATION_TYPE","NORAD_CAT_ID","ELEMENT_SET_NO","REV_AT_EPOCH","BSTAR","MEAN_MOTION_DOT","MEAN_MOTION_DDOT")
     omm_data=dict(zip(omm_identifiers,dat_tup))
