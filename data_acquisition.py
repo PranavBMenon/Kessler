@@ -29,6 +29,25 @@ cursor.execute("""CREATE TABLE IF NOT EXISTS satellites (
     MEAN_MOTION_DOT REAL,
     MEAN_MOTION_DDOT REAL);""")
 cursor.execute("CREATE TABLE IF NOT EXISTS database_metadata (id INTEGER PRIMARY KEY AUTOINCREMENT,sync_timestamp TEXT NOT NULL)")
+cursor.execute("""CREATE TABLE IF NOT EXISTS latest_data (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    OBJECT_NAME TEXT,
+    OBJECT_ID TEXT,
+    EPOCH TEXT,
+    MEAN_MOTION REAL,
+    ECCENTRICITY REAL,
+    INCLINATION REAL,
+    RA_OF_ASC_NODE REAL,
+    ARG_OF_PERICENTER REAL,
+    MEAN_ANOMALY REAL,
+    EPHEMERIS_TYPE INTEGER,
+    CLASSIFICATION_TYPE TEXT,
+    NORAD_CAT_ID INTEGER,
+    ELEMENT_SET_NO INTEGER,
+    REV_AT_EPOCH INTEGER,
+    BSTAR REAL,
+    MEAN_MOTION_DOT REAL,
+    MEAN_MOTION_DDOT REAL);""")
 conn.commit()
 
 def get_data():
@@ -39,6 +58,7 @@ def get_data():
     else:
         data = pd.read_csv(StringIO(response.text))
         data.to_sql("satellites",con=conn,if_exists="append",index=False,chunksize=1000)
+        data.to_sql("latest_data",con=conn,if_exists="delete_rows",index=False,chunksize=1000)
         time_stamp=datetime.now(timezone.utc).isoformat()
         cursor.execute("INSERT INTO database_metadata (sync_timestamp) VALUES (?)",(time_stamp,))
         conn.commit()

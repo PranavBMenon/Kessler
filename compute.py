@@ -36,3 +36,6 @@ def closest_approach(position_A,position_B):
     closest_idex=np.argmin(distances)
     minimum_distance = distances[closest_idex]
     return minimum_distance
+
+def closest_approach_bulk():
+    pass
