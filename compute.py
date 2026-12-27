@@ -7,7 +7,7 @@ import numpy as np
 
 conn=sql.connect("Kessler.db")
 cursor=conn.cursor()
-def get_trajectory(Norad_id,time_period,time_period_format,start):
+def trajectory(Norad_id,time_period,time_period_format,start):
     cursor.execute("SELECT * FROM satellites WHERE NORAD_CAT_ID = ? ORDER BY EPOCH DESC",(Norad_id,))
     dat_tup=cursor.fetchone()
     omm_identifiers=("id","OBJECT_NAME","OBJECT_ID","EPOCH","MEAN_MOTION","ECCENTRICITY","INCLINATION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY","EPHEMERIS_TYPE","CLASSIFICATION_TYPE","NORAD_CAT_ID","ELEMENT_SET_NO","REV_AT_EPOCH","BSTAR","MEAN_MOTION_DOT","MEAN_MOTION_DDOT")
@@ -37,12 +37,12 @@ def closest_approach(position_A,position_B):
     minimum_distance = distances[closest_idex]
     return minimum_distance
 
-def closest_approach_bulk(time_period,time_period_format,start):
+def trajectory_bulk(time_period,time_period_format,start):
     satellites=[]
     cursor.execute("SELECT * FROM latest_data ORDER BY id")
     data=cursor.fetchall()
     cursor.execute("SELECT NORAD_CAT_ID FROM latest_data ORDER BY id")
-    norad_ids=cursor.fetchall()
+    norad_ids = [row[0] for row in cursor.fetchall()]
     omm_identifiers=("id","OBJECT_NAME","OBJECT_ID","EPOCH","MEAN_MOTION","ECCENTRICITY","INCLINATION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY","EPHEMERIS_TYPE","CLASSIFICATION_TYPE","NORAD_CAT_ID","ELEMENT_SET_NO","REV_AT_EPOCH","BSTAR","MEAN_MOTION_DOT","MEAN_MOTION_DDOT")
     for i in data:
         i=list(i)
