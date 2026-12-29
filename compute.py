@@ -35,7 +35,7 @@ def closest_approach(position_A,position_B):
     distances = np.linalg.norm(relative_position,axis=1)
     closest_idex=np.argmin(distances)
     minimum_distance = distances[closest_idex]
-    return minimum_distance
+    return minimum_distance,closest_idex
 
 def trajectory_bulk(time_period,time_period_format,start):
     satellites=[]
