@@ -65,9 +65,10 @@ def trajectory_bulk(time_period,time_period_format,start):
     jd=np.array(jd)
     fr=np.array(fr)
     error,position,velocity=sat_array.sgp4(jd,fr)
-    position_dict=dict(zip(norad_ids,position))
-    velocity_dict=dict(zip(norad_ids,velocity))
-    return velocity_dict,position_dict
+    if error == 0:
+        position_dict=dict(zip(norad_ids,position))
+        velocity_dict=dict(zip(norad_ids,velocity))
+        return velocity_dict,position_dict
 
     
 
