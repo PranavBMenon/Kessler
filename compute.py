@@ -23,6 +23,8 @@ def trajectory(Norad_id,time_period,time_period_format,start):
             target=start+timedelta(minutes=i)
         if time_period_format == "seconds":
             target=start+timedelta(seconds=i)
+        if time_period_format == "milliseconds":
+            target=start+timedelta(milliseconds=i)
         jd,fr=jday_datetime(target)
         error,position,velocity=satellite.sgp4(jd,fr)
         if error == 0:
