@@ -4,7 +4,7 @@ import sqlite3 as sql
 import numpy as np
 start=datetime.now(timezone.utc)
 #velocity_iss,position_iss=compute.trajectory(25544,3601,"seconds",start)
-velocity,position=compute.trajectory_bulk(3601,"seconds",start)
+velocity,position,returned_time=compute.trajectory_bulk(60,"seconds",start)
 iss_position=position[25544]
 position.pop(25544)
 iss_related_ids = [25544,25575,36086]
@@ -25,3 +25,4 @@ for norad_id in datas:
         minimum_distance=distance
         closest_id=norad_id
 print(closest_id,datas[norad_id])
+print(time)

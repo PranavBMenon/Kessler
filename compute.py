@@ -37,7 +37,7 @@ def trajectory(Norad_id,time_period,time_period_format,start):
 def closest_approach(position_A,position_B):
     relative_position = position_A - position_B
     distances = np.linalg.norm(relative_position,axis=1)
-    closest_idex=np.nanargmin(distances)
+    closest_idex=np.argmin(distances)
     minimum_distance = distances[closest_idex]
     return minimum_distance,closest_idex
 
@@ -62,13 +62,13 @@ def trajectory_bulk(time_period,time_period_format,start):
     for i in range(time_period):
             if time_period_format == "minutes":
                 target=start+timedelta(minutes=i)
-                time_arr.append[target]
+                time_arr.append(target)
             if time_period_format == "seconds":
                 target=start+timedelta(seconds=i)
-                time_arr.append[target]
+                time_arr.append(target)
             if time_period_format == "milliseconds":
                 target=start+timedelta(milliseconds=i)
-                time_arr.append[target]
+                time_arr.append(target)
             jd1,fr1=jday_datetime(target)
             jd.append(jd1)
             fr.append(fr1)
