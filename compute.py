@@ -14,7 +14,6 @@ def trajectory(Norad_id,time_period,time_period_format,start):
     omm_identifiers=("id","OBJECT_NAME","OBJECT_ID","EPOCH","MEAN_MOTION","ECCENTRICITY","INCLINATION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY","EPHEMERIS_TYPE","CLASSIFICATION_TYPE","NORAD_CAT_ID","ELEMENT_SET_NO","REV_AT_EPOCH","BSTAR","MEAN_MOTION_DOT","MEAN_MOTION_DDOT")
     omm_data=dict(zip(omm_identifiers,dat_tup))
     omm_data.pop("id")
-    print(omm_data)
     satellite=Satrec()
     omm.initialize(satellite,omm_data)
     total_position=[]
@@ -35,6 +34,8 @@ def trajectory(Norad_id,time_period,time_period_format,start):
     return total_velocity,total_position,time_arr
 
 def closest_approach(position_A,position_B):
+    position_A = np.array(position_A)
+    position_B = np.array(position_B)
     relative_position = position_A - position_B
     distances = np.linalg.norm(relative_position,axis=1)    #finds the magnitude of the shortest distace vector
     closest_idex=np.argmin(distances)
@@ -61,7 +62,8 @@ def sphere_approach(position,target_sat_pos,radius):
         if clo <= radius:
             sat_data=(norad_id,clo,index_time)
             datas.append(sat_data)
-    return datas
+    sorted_data=sorted(datas,key=lambda x:x[1])
+    return sorted_data
 
 def trajectory_bulk(time_period,time_period_format,start):
     time_arr=[]
