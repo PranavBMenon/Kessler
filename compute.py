@@ -41,18 +41,27 @@ def closest_approach(position_A,position_B):
     minimum_distance = distances[closest_idex]
     return minimum_distance,closest_idex
 
-def closest_approach_bulk(position,iss_position,iss_related_ids):
+
+def closest_approach_bulk(position,target_sat_pos,iss_related_ids):
     datas=[]
     for norad_id,sat_position in position.items():
         if norad_id in iss_related_ids:
             continue
-        clo,index_time=closest_approach(iss_position,sat_position)
+        clo,index_time=closest_approach(target_sat_pos,sat_position)
         if np.isfinite(clo):
             sat_data=(norad_id,clo,index_time)
             datas.append(sat_data)
     sorted_data=sorted(datas,key=lambda x:x[1])
     return sorted_data
-    
+
+def sphere_approach(position,target_sat_pos,radius):
+    datas=[]
+    for norad_id,sat_position in position.items():
+        clo,index_time=closest_approach(target_sat_pos,sat_position)
+        if clo <= radius:
+            sat_data=(norad_id,clo,index_time)
+            datas.append(sat_data)
+    return datas
 
 def trajectory_bulk(time_period,time_period_format,start):
     time_arr=[]
