@@ -42,7 +42,6 @@ def closest_approach(position_A,position_B):
     minimum_distance = distances[closest_idex]
     return minimum_distance,closest_idex
 
-
 def closest_approach_bulk(position,target_sat_pos,iss_related_ids):
     datas=[]
     for norad_id,sat_position in position.items():
